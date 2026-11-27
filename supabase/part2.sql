@@ -1,0 +1,30 @@
+﻿-- Run after schema.sql. Public community identity contains no email or private profile data.
+create table public.community_profiles (id uuid primary key references public.profiles(id) on delete cascade, display_name text not null, role text not null);
+alter table public.community_profiles enable row level security;
+create policy "Community identities are visible to members" on public.community_profiles for select to authenticated using (true);
+create function public.sync_community_profile() returns trigger language plpgsql security definer set search_path = public as $$ begin insert into public.community_profiles(id,display_name,role) values(new.id,new.display_name,new.role) on conflict(id) do update set display_name=excluded.display_name, role=excluded.role; return new; end $$;
+create trigger sync_community_profile after insert or update on public.profiles for each row execute function public.sync_community_profile();
+insert into public.community_profiles select id,display_name,role from public.profiles;
+create table public.posts (id uuid primary key, author_id uuid not null references public.community_profiles(id) on delete cascade, category text not null check(category in ('Available','Wanted','Made from Waste','Learn')), title text not null check(length(trim(title)) between 1 and 150), description text not null check(length(trim(description)) between 1 and 5000), material text, quantity numeric check(quantity > 0), unit text, moisture text check(moisture in ('Dry','Wet') or moisture is null), sorting text check(sorting in ('Sorted','Mixed') or sorting is null), location text, relevant_date date, image_path text, created_at timestamptz not null default now(), updated_at timestamptz not null default now(), check (category not in ('Available','Wanted') or (nullif(trim(material),'') is not null and quantity is not null and nullif(trim(unit),'') is not null and nullif(trim(location),'') is not null)), check(image_path is null or split_part(image_path,'/',1)=author_id::text));
+create index posts_created_at_idx on public.posts(created_at desc);
+create table public.post_likes (post_id uuid references public.posts(id) on delete cascade, user_id uuid references public.community_profiles(id) on delete cascade, created_at timestamptz not null default now(), primary key(post_id,user_id));
+create table public.post_comments (id uuid primary key default gen_random_uuid(), post_id uuid not null references public.posts(id) on delete cascade, author_id uuid not null references public.community_profiles(id) on delete cascade, body text not null check(length(trim(body)) between 1 and 2000), created_at timestamptz not null default now());
+create index comments_post_idx on public.post_comments(post_id,created_at);
+alter table public.posts enable row level security; alter table public.post_likes enable row level security; alter table public.post_comments enable row level security;
+create policy "Members read posts" on public.posts for select to authenticated using (true);
+create policy "Authors create posts" on public.posts for insert to authenticated with check (auth.uid()=author_id);
+create policy "Authors update posts" on public.posts for update to authenticated using (auth.uid()=author_id) with check (auth.uid()=author_id);
+create policy "Authors delete posts" on public.posts for delete to authenticated using (auth.uid()=author_id);
+create policy "Members read likes" on public.post_likes for select to authenticated using (true);
+create policy "Members add own likes" on public.post_likes for insert to authenticated with check (auth.uid()=user_id);
+create policy "Members remove own likes" on public.post_likes for delete to authenticated using (auth.uid()=user_id);
+create policy "Members read comments" on public.post_comments for select to authenticated using (true);
+create policy "Members add own comments" on public.post_comments for insert to authenticated with check (auth.uid()=author_id);
+create policy "Members delete own comments" on public.post_comments for delete to authenticated using (auth.uid()=author_id);
+insert into storage.buckets (id,name,public,file_size_limit,allowed_mime_types) values ('post-images','post-images',true,5242880,array['image/jpeg','image/png','image/webp']) on conflict (id) do update set public=true,file_size_limit=5242880,allowed_mime_types=excluded.allowed_mime_types;
+create policy "Post images are viewable" on storage.objects for select to public using (bucket_id='post-images');
+create policy "Members upload own images" on storage.objects for insert to authenticated with check (bucket_id='post-images' and (storage.foldername(name))[1]=auth.uid()::text);
+create policy "Members update own images" on storage.objects for update to authenticated using (bucket_id='post-images' and (storage.foldername(name))[1]=auth.uid()::text) with check (bucket_id='post-images' and (storage.foldername(name))[1]=auth.uid()::text);
+create policy "Members delete own images" on storage.objects for delete to authenticated using (bucket_id='post-images' and (storage.foldername(name))[1]=auth.uid()::text);
+
+revoke execute on function public.sync_community_profile() from public, anon, authenticated;
