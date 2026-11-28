@@ -8,13 +8,23 @@ export function validatePayload(input){
  const mode=input.mode;
  if(mode==='assistant') {const material=str(input.material,120),question=str(input.question,800),context=str(input.context,500);if(!material||!question)throw new Error('Enter a material and a question.');return {mode,material,question,context,listing:input.listing?fields(input.listing):null};}
  if(mode==='write'){const notes=str(input.notes,1200),category=str(input.category,40);if(!notes||!['Available','Wanted','Made from Waste','Learn'].includes(category))throw new Error('Enter notes and choose a post type.');return {mode,notes,category};}
- if(mode==='batch'){if(!Array.isArray(input.listings)||input.listings.length<1||input.listings.length>20)throw new Error('Select between 1 and 20 listings.');return {mode,listings:input.listings.map(fields)};}
+ if(mode==='batch'){if(!Array.isArray(input.listings)||input.listings.length<1||input.listings.length>20)throw new Error('Select between 1 and 20 listings.');return {mode,language:['auto','en','hi'].includes(input.language)?input.language:'auto',listings:input.listings.map(fields)};}
  throw new Error('Unknown request type.');
 }
 export function draftMatchesNotes(draft,notes){const numbers=s=>(s.match(/\d+(?:[.,]\d+)?/g)||[]);const original=new Set(numbers(notes));if(numbers(draft).some(n=>!original.has(n)))return false;const words=['dry','wet','sorted','mixed','available','today','tomorrow','kg','tonne','rupees'];const lowNotes=notes.toLowerCase(),lowDraft=draft.toLowerCase();return !words.some(word=>new RegExp('\\b'+word+'\\b','i').test(lowDraft)&&!new RegExp('\\b'+word+'\\b','i').test(lowNotes))}
+export function languageDirective(data){
+ if(data.mode==='batch'&&data.language==='hi')return 'Respond in Hindi using Devanagari.';
+ if(data.mode==='batch'&&data.language==='en')return 'Respond in English.';
+ const text=data.mode==='assistant'?(data.question||data.material||''):data.mode==='write'?(data.notes||''):(data.listings||[]).map(x=>x.material||'').join(' ');
+ const devanagari=(text.match(/\p{Script=Devanagari}/gu)||[]).length;
+ const latin=(text.match(/\p{Script=Latin}/gu)||[]).length;
+ if(devanagari>latin)return 'Respond predominantly in Hindi using Devanagari, matching the user?s style.';
+ if(latin>devanagari)return 'Respond in the user?s predominant language and style: use English for English input, and follow the user?s style if the input is clearly Hindi written in Latin letters.';
+ return 'Match the user?s predominant language and script, including mixed Hindi-English style.';
+}
 export function makeMessages(data){
  const system=data.mode==='write'?`${common} Help edit a post, using ONLY facts explicitly stated in the notes. Do not infer or invent material, amounts, dates, prices, location or condition. Preserve the given post type. Return ONLY a JSON object with keys title and description, each a string. Do not publish. Do not include Markdown.`:data.mode==='batch'?`${common} Summarise only the provided listings. Do not calculate or combine totals: the app calculates them separately. Explain missing details to confirm. Do not invent or imply agreement or booking.`:common;
- return [{role:'system',content:system},{role:'user',content:JSON.stringify(data)}];
+ return [{role:'system',content:system+' '+languageDirective(data)},{role:'user',content:JSON.stringify(data)}];
 }
 export async function handle(req, deps){
  const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type','Access-Control-Allow-Methods':'POST, OPTIONS','Content-Type':'application/json','Cache-Control':'no-store'};

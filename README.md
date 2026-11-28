@@ -13,10 +13,10 @@ Useful agricultural and rural materials are often scattered across communities, 
 - **Community feed:** Share Available, Wanted, Made from Waste and Learn posts, with photos, likes and comments.
 - **Discover:** Search available materials by location and radius, view them on a map and compare a potential batch of listings.
 - **Requests and activity:** Send individual collection requests, review responses and track posts and requests.
-- **Value Lab:** Explore a sourced coconut-husk-to-coir pathway and related real listings.
+- **Value Lab:** Explore sourced pathways for coconut husk, rice straw and banana pseudostem, with related listings.
 - **Groq AI:** Ask about materials, get help drafting a post or summarize a selection. AI suggestions must be verified for safety, feasibility and local requirements.
 
-Selecting a potential batch does **not** reserve materials or confirm a transaction. Each owner responds to a separate request. Demo posts and map examples are clearly labelled and are not real listings.
+Selecting a potential batch does **not** reserve materials or confirm a transaction. Each owner responds to a separate request. Example posts are clearly labelled and are not real listings. Fictional owners cannot receive requests; copy an example into a real post to test requests between real accounts. See [showcase setup](docs/showcase.md).
 
 ![Illustrative overview of the feed, Discover, requests and Value Lab](docs/assets/features-overview.svg)
 
@@ -92,7 +92,7 @@ VITE_SUPABASE_URL=your_supabase_project_url
 VITE_SUPABASE_ANON_KEY=your_supabase_publishable_or_anon_key
 ```
 
-In the Supabase SQL editor, run these files **once, in order** for a new project: `supabase/schema.sql`, `supabase/part2.sql`, `supabase/demo_examples.sql`, `supabase/part3.sql`, `supabase/part4.sql` and `supabase/part6.sql`. Existing projects that already have these migrations should not rerun them.
+In the Supabase SQL editor, run these files **once, in order** for a new project: `supabase/schema.sql`, `supabase/part2.sql`, `supabase/demo_examples.sql`, `supabase/demo_interactions.sql`, `supabase/part3.sql`, `supabase/part4.sql`, `supabase/part6.sql` and `supabase/seed_showcase.sql`. Existing projects that already have these migrations should not rerun them. The current KachraGram Supabase project already has the demo interactions and showcase seed applied.
 
 For local AI, create `supabase/functions/.env`:
 
