@@ -4,23 +4,40 @@
 
 KachraGram is a community platform that connects people who have rural waste materials with people who can use them. It is our submission to **AVISHKAAR Season 4 Hackathon 2026** for **Problem Statement #8: Value Addition to Rural Waste for Better Waste Management**.
 
+## Explore the platform
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/assets/community-feed.jpg" alt="KachraGram community feed" />
+      <h3>Create and share posts</h3>
+      Share materials, requests and ideas through <strong>Available</strong>, <strong>Wanted</strong>, <strong>Made from Waste</strong> and <strong>Learn</strong> posts. Add photos, likes and comments.
+    </td>
+    <td width="50%">
+      <img src="docs/assets/discover-batches.jpg" alt="Discover map with nearby listings and a potential batch" />
+      <h3>Discover nearby materials</h3>
+      Find listings by approximate location, select a potential batch and send each owner a message with their listing and quantity. Real listings can also receive separate collection requests.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/assets/messages.jpg" alt="KachraGram direct messages" />
+      <h3>Talk to the community</h3>
+      Message community members directly to ask about availability or discuss a listing. Wanted posts can start a conversation with their author.
+    </td>
+    <td width="50%">
+      <img src="docs/assets/value-lab.jpg" alt="Value Lab pathways for coir, mushrooms and banana rope" />
+      <h3>Explore uses with Value Lab and AI</h3>
+      Browse researched pathways for coconut husk, rice straw and banana pseudostem. Ask AI about materials, draft posts and summarize selected listings.
+    </td>
+  </tr>
+</table>
+
+Sample listings and conversations are illustrative: fictional owners cannot receive messages or requests. Selecting a potential batch does not reserve materials or confirm a transaction. Verify AI suggestions and check safety, feasibility and local requirements before acting.
+
 ## The problem and solution
 
 Useful agricultural and rural materials are often scattered across communities, making small quantities difficult to find and collect. KachraGram brings listings, people and practical reuse ideas together so materials can find a next use.
-
-## Key features
-
-- **Community feed:** Share Available, Wanted, Made from Waste and Learn posts, with photos, likes and comments.
-- **Discover:** Search available materials by location and radius, view them on a map and compare a potential batch of listings.
-- **Requests and activity:** Send individual collection requests, review responses and track posts and requests.
-- **Value Lab:** Explore sourced pathways for coconut husk, rice straw and banana pseudostem, with related listings.
-- **Groq AI:** Ask about materials, get help drafting a post or summarize a selection. AI suggestions must be verified for safety, feasibility and local requirements.
-
-Selecting a potential batch does **not** reserve materials or confirm a transaction. Each owner responds to a separate request. Example posts are clearly labelled and are not real listings. Fictional owners cannot receive requests; copy an example into a real post to test requests between real accounts. See [showcase setup](docs/showcase.md).
-
-![Illustrative overview of the feed, Discover, requests and Value Lab](docs/assets/features-overview.svg)
-
-*Illustrative feature overview, not screenshots or live data.*
 
 ## How it works
 
@@ -92,7 +109,7 @@ VITE_SUPABASE_URL=your_supabase_project_url
 VITE_SUPABASE_ANON_KEY=your_supabase_publishable_or_anon_key
 ```
 
-In the Supabase SQL editor, run these files **once, in order** for a new project: `supabase/schema.sql`, `supabase/part2.sql`, `supabase/demo_examples.sql`, `supabase/demo_interactions.sql`, `supabase/part3.sql`, `supabase/part4.sql`, `supabase/part6.sql` and `supabase/seed_showcase.sql`. Existing projects that already have these migrations should not rerun them. The current KachraGram Supabase project already has the demo interactions and showcase seed applied.
+In the Supabase SQL editor, run these files **once, in order** for a new project: `supabase/schema.sql`, `supabase/part2.sql`, `supabase/demo_examples.sql`, `supabase/demo_interactions.sql`, `supabase/part3.sql`, `supabase/part4.sql`, `supabase/part6.sql`, `supabase/seed_showcase.sql`, `supabase/messages.sql`, `supabase/demo_messages.sql` and `supabase/listing_availability.sql`. Existing projects that already have these migrations should not rerun them. The current KachraGram Supabase project already has the demo interactions and showcase seed applied.
 
 For local AI, create `supabase/functions/.env`:
 
@@ -116,16 +133,15 @@ node --test tests/*.test.js
 npm run build
 ```
 
-Discover currently supports a limited set of general town locations; existing posts without a selected map location remain visible in the feed. OpenStreetMap tiles require an internet connection.
+Discover maps a limited set of general town locations; posts with a custom town or village remain visible in the feed without a map marker. OpenStreetMap tiles require an internet connection.
 
-## Demo and screenshots
+## Live demo
 
-- **Live demo:** _Add link when available_
-- **Screenshots:** _Add screenshots when available_
+[Open KachraGram](https://kachra-gram.vercel.app/)
 
 ## Team and hackathon details
 
 - **Hackathon:** AVISHKAAR Season 4 Hackathon 2026
 - **Problem statement:** #8 — Value Addition to Rural Waste for Better Waste Management
-- **Team name:** _Add team name_
-- **Team members:** _Add names and roles_
+- **Team name:** BitCoders
+- **Team member:** Neelesh Singh
